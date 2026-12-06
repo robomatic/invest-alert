@@ -18,12 +18,18 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci --no-audit --no-fund
       - run: npm test
-      - run: npx wrangler deploy
+      - name: Deploy Worker
+        id: deploy
+        run: npx wrangler deploy 2>&1 | tee /tmp/deploy.log; exit ${PIPESTATUS[0]}
       - name: Push Telegram secrets to the Worker
+        id: secrets
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           node -e 'require("fs").writeFileSync("/tmp/s.json", JSON.stringify({TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID: process.env.TELEGRAM_CHAT_ID}))'
-          npx wrangler secret bulk /tmp/s.json
-          rm /tmp/s.json
+          npx wrangler secret bulk /tmp/s.json 2>&1 | tee -a /tmp/deploy.log; rc=${PIPESTATUS[0]}
+          rm /tmp/s.json; exit $rc
+      - name: Record result in D1
+        if: always()
+        run: node scripts/report.mjs deploy "${{ job.status }}" /tmp/deploy.log
