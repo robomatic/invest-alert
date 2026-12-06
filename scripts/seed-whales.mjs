@@ -24,7 +24,7 @@ export async function seedWhales(db, limit = 50) {
       const list = Array.isArray(j) ? j : j.data || j.leaderboard || [];
       board = list.map((r) => ({
         wallet: String(r.user_id || r.proxyWallet || r.proxy_wallet || r.wallet || '').toLowerCase(),
-        name: r.user_name || r.userName || r.name || r.pseudonym || null,
+        name: [r.user_name, r.userName, r.name, r.pseudonym].find((n) => n && !/^0x[0-9a-fA-F]{8}/.test(n)) || null,
         pnl: Number(r.pnl ?? r.amount ?? r.profit) || null,
       })).filter((r) => /^0x[0-9a-f]{40}$/.test(r.wallet));
       if (board.length) { used = url; break; }
