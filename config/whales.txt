@@ -1,0 +1,2 @@
+# Optional: wallets to always track, one per line: 0xADDRESS optional-name
+# The weekly seed-whales job fills the rest of the 50 from Polymarket's all-time profit leaderboard.

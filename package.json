@@ -1,0 +1,19 @@
+{
+  "name": "invest-alert",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "deploy": "wrangler deploy",
+    "congress": "node scripts/cli.mjs congress",
+    "replay": "node scripts/cli.mjs replay",
+    "status": "node scripts/cli.mjs status"
+  },
+  "devDependencies": {
+    "cheerio": "^1.0.0",
+    "fflate": "^0.8.2",
+    "pdfjs-dist": "^4.10.38",
+    "wrangler": "^4.0.0"
+  },
+  "engines": { "node": ">=20" }
+}
