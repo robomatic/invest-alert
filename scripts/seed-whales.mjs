@@ -3,8 +3,7 @@ import { readFileSync } from 'node:fs';
 import { get } from '../src/http.js';
 
 const SOURCES = [
-  'https://data-api.polymarket.com/v1/leaderboard?category=OVERALL&timePeriod=ALL&orderBy=PNL&limit=50',
-  'https://data-api.polymarket.com/v1/leaderboard?timePeriod=all&orderBy=PNL&limit=50',
+  'https://data-api.polymarket.com/v2/leaderboard?time_period=all&category=overall&sort_by=PNL&limit=50',
   'https://lb-api.polymarket.com/profit?window=all&limit=50',
 ];
 
@@ -24,8 +23,8 @@ export async function seedWhales(db, limit = 50) {
       const j = await (await get(url, { accept: 'application/json', retries: 1 })).json();
       const list = Array.isArray(j) ? j : j.data || j.leaderboard || [];
       board = list.map((r) => ({
-        wallet: String(r.proxyWallet || r.wallet || r.address || '').toLowerCase(),
-        name: r.userName || r.name || r.pseudonym || null,
+        wallet: String(r.user_id || r.proxyWallet || r.proxy_wallet || r.wallet || '').toLowerCase(),
+        name: r.user_name || r.userName || r.name || r.pseudonym || null,
         pnl: Number(r.pnl ?? r.amount ?? r.profit) || null,
       })).filter((r) => /^0x[0-9a-f]{40}$/.test(r.wallet));
       if (board.length) { used = url; break; }

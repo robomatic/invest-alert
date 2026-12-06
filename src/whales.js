@@ -2,25 +2,27 @@
 import { get } from './http.js';
 import { insertEvent } from './events.js';
 
+// Polymarket Data API v2 (v1 was retired Nov 2026). Timestamps are epoch seconds.
 const ACTIVITY = (w, start) =>
-  `https://data-api.polymarket.com/activity?user=${w}&type=TRADE&start=${start}&limit=100&sortBy=TIMESTAMP&sortDirection=DESC`;
+  `https://data-api.polymarket.com/v2/activity?user=${w}&type=TRADE&start=${start}&limit=200&sort_by=TIMESTAMP&sort_direction=DESC`;
 
 export function normTrade(t, wallet) {
   const ts = Number(t.timestamp);
   const price = Number(t.price) || 0;
   const size = Number(t.size) || 0;
+  const asset = t.token_id || t.asset || null;
   return {
-    tx: `${t.transactionHash || ''}:${t.asset || ''}:${size}:${wallet}`,
+    tx: `${t.transaction_hash || t.transactionHash || ''}:${asset || ''}:${size}:${wallet}`,
     wallet,
-    condition_id: t.conditionId || null,
-    outcome: t.outcome || String(t.outcomeIndex ?? ''),
+    condition_id: t.condition_id || t.conditionId || null,
+    outcome: t.outcome || String(t.outcome_index ?? t.outcomeIndex ?? ''),
     side: String(t.side || '').toUpperCase(),
     price,
-    usdc: Number(t.usdcSize) || price * size,
+    usdc: Number(t.usdc_size ?? t.usdcSize) || price * size,
     ts,
     title: t.title || null,
-    event_slug: t.eventSlug || t.slug || null,
-    asset: t.asset || null,
+    event_slug: t.event_slug || t.eventSlug || t.slug || null,
+    asset,
   };
 }
 
@@ -79,7 +81,8 @@ export async function runWhales(db, c, part, parts = 2) {
     const start = w.last_ts ? Math.max(w.last_ts + 1, now - 6 * 3600) : now - 30 * 60;
     try {
       const r = await get(ACTIVITY(w.wallet, start), { accept: 'application/json', timeoutMs: 10000 });
-      const items = await r.json();
+      const j = await r.json();
+      const items = Array.isArray(j) ? j : j?.data;
       let maxTs = w.last_ts || start - 1;
       for (const raw of Array.isArray(items) ? items : []) {
         const t = normTrade(raw, w.wallet);
