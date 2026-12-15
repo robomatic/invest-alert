@@ -4,7 +4,6 @@ import { parseJson } from './events.js';
 import { daysBetween } from './http.js';
 
 const near = (a, b, days) => a && b && Math.abs(daysBetween(a.slice(0, 10), b.slice(0, 10))) <= days;
-const fmtUsd = (n) => (n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : `$${Math.round(n / 1e3)}K`);
 
 export function scoreEvent(ev, ctx, c) {
   let s = 0;
@@ -46,14 +45,6 @@ export function scoreEvent(ev, ctx, c) {
     if (members.size) { add(20, `${members.size} other member(s)`); signals.push(`Also bought by: ${[...members].join(', ')}`); }
     const insiders = new Set(others.filter((o) => o.kind === 'insider' && near(o.trade_date, ev.trade_date, 30)).map((o) => o.person));
     if (insiders.size) { add(20, 'insider buying too'); signals.push(`Insiders buying: ${[...insiders].join(', ')}`); }
-  } else if (ev.kind === 'whale') {
-    const x = parseJson(ev.extra, {}) || {};
-    add(70, 'whale consensus');
-    if (x.n > 3) add(Math.min(20, 5 * (x.n - 3)), `${x.n} wallets`);
-    const usd = ev.usd_low || 0;
-    if (usd >= 100000) add(15, `${fmtUsd(usd)} combined`);
-    else if (usd >= 25000) add(10, `${fmtUsd(usd)} combined`);
-    signals.push(`Whale consensus: ${x.n} wallets on "${x.outcome}" within ${x.spanMin} min`);
   }
   if (ev.sector && !signals.some((t) => t.includes(ev.sector))) signals.push(`Sector: ${ev.sector}${priority ? ' (priority)' : ''}`);
   return { score: Math.max(0, Math.min(100, s)), why, signal: signals.join(' · ') || 'No convergence' };

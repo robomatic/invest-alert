@@ -2,7 +2,7 @@ name: deploy-worker
 on:
   push:
     branches: [main]
-    paths-ignore: ['ops/**', 'README.md', 'config/whales.txt']
+    paths-ignore: ['ops/**', 'README.md']
   workflow_dispatch:
 concurrency: { group: deploy, cancel-in-progress: false }
 jobs:

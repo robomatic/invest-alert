@@ -43,12 +43,3 @@ export async function closeOn(ticker, date) {
     return best;
   } catch { return null; }
 }
-
-export async function polymarketMid(asset) {
-  if (!asset) return null;
-  try {
-    const r = await get(`https://clob.polymarket.com/midpoint?token_id=${asset}`, { accept: 'application/json', timeoutMs: 8000 });
-    const m = Number((await r.json())?.mid);
-    return m > 0 ? m : null;
-  } catch { return null; }
-}

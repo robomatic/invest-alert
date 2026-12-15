@@ -6,8 +6,6 @@ export function cfg(env = {}) {
       .split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
     cutoff: Number(env.SCORE_CUTOFF || 80),
     ua: env.SEC_USER_AGENT || 'InvestAlert admin@example.com',
-    whaleMin: Number(env.WHALE_MIN_WALLETS || 3),
-    whaleWindowSec: Number(env.WHALE_WINDOW_MIN || 15) * 60,
     form4Batch: Number(env.FORM4_BATCH || 20),
   };
 }

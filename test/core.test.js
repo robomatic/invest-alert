@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseFeed, parseForm4, toInsiderEvent, prettyName } from '../src/form4.js';
-import { findConsensus } from '../src/whales.js';
 import { scoreEvent } from '../src/score.js';
 import { buildBrief } from '../src/brief.js';
 import { cfg } from '../src/config.js';
@@ -87,15 +86,6 @@ test('committee-sector match', () => {
   assert.equal(s.score, 75);
   const s2 = scoreEvent({ ...ev, usd_low: 250001, usd_high: 500000 }, [], c);
   assert.ok(s2.score >= 80);
-});
-
-test('whale consensus needs 3 wallets inside 15 minutes', () => {
-  const t = (w, ts, usdc = 10000) => ({ wallet: w, condition_id: 'c1', outcome: 'Yes', side: 'BUY', price: 0.4, usdc, ts, title: 'Will X?', event_slug: 'will-x', asset: 'tok' });
-  assert.equal(findConsensus([t('a', 0), t('b', 300), t('c', 2000)], 3, 900).length, 0);
-  const found = findConsensus([t('a', 0), t('b', 300), t('c', 800), t('a', 850)], 3, 900);
-  assert.equal(found.length, 1);
-  const s = scoreEvent(found[0], [], c);
-  assert.ok(s.score >= 80, `whale=${s.score}`);
 });
 
 test('house PTR text parsing', () => {
